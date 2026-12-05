@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { requireUser } from "@/lib/api-auth";
-import { enqueueSearchRun } from "@/infrastructure/queue/queues";
-import { runSearchPipeline } from "@/modules/searches/orchestrator";
+import { dispatchSearchRun } from "@/modules/searches/run";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -18,11 +17,13 @@ export async function POST(_request: Request, { params }: Params) {
     return NextResponse.json({ error: "Busca não encontrada" }, { status: 404 });
   }
 
-  try {
-    await enqueueSearchRun(id, "manual");
-    return NextResponse.json({ queued: true });
-  } catch {
-    const result = await runSearchPipeline(id, "manual-inline");
-    return NextResponse.json({ queued: false, inline: true, ...result });
+  const dispatch = await dispatchSearchRun(id, "manual");
+  if (dispatch.mode === "queued") {
+    return NextResponse.json({ queued: true, inline: false });
   }
+  return NextResponse.json({
+    queued: false,
+    inline: true,
+    ...dispatch.result,
+  });
 }

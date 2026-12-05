@@ -6,11 +6,9 @@ import { requireUser } from "@/lib/api-auth";
 import { buildSearchHash } from "@/lib/search-hash";
 import { createSearchSchema } from "@/modules/searches/schemas";
 import { DEFAULT_ALERT_RULES } from "@/types/flights";
-import {
-  enqueueSearchRun,
-  scheduleSearchMonitoring,
-} from "@/infrastructure/queue/queues";
-import { runSearchPipeline } from "@/modules/searches/orchestrator";
+import { scheduleSearchMonitoring } from "@/infrastructure/queue/queues";
+import { isWorkerOnline } from "@/infrastructure/queue/worker-status";
+import { dispatchSearchRun } from "@/modules/searches/run";
 import { AirportRole } from "@/generated/prisma/client";
 
 export async function GET() {
@@ -116,17 +114,20 @@ export async function POST(request: Request) {
       },
     });
 
-    // tenta fila; se Redis offline, executa inline
-    try {
-      await enqueueSearchRun(search.id, "create");
-      if (search.monitoringEnabled) {
+    // Worker offline (free tier): executa inline. Com worker: enfileira.
+    const dispatch = await dispatchSearchRun(search.id, "create");
+    if (search.monitoringEnabled && (await isWorkerOnline())) {
+      try {
         await scheduleSearchMonitoring(search.id, search.monitoringInterval);
+      } catch {
+        // monitoramento 24/7 exige worker; busca inicial já rodou
       }
-    } catch {
-      await runSearchPipeline(search.id, "create-inline");
     }
 
-    return NextResponse.json({ search }, { status: 201 });
+    return NextResponse.json(
+      { search, dispatch: dispatch.mode },
+      { status: 201 },
+    );
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: "Dados inválidos", details: err.flatten() }, { status: 400 });

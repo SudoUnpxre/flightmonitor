@@ -24,7 +24,13 @@ export function SearchActions({
       return;
     }
     const data = await res.json();
-    setMessage(data.queued ? "Busca enfileirada" : "Busca concluída");
+    setMessage(
+      data.queued
+        ? "Busca enfileirada — aguarde o worker"
+        : data.inline
+          ? "Busca concluída (execução imediata)"
+          : "Busca concluída",
+    );
     router.refresh();
   }
 

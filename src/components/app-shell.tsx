@@ -15,6 +15,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             <Link className="muted hover:text-white" href="/dashboard">
               Dashboard
             </Link>
+            <Link className="muted hover:text-white" href="/dashboard/melhores">
+              Melhores preços
+            </Link>
             <Link className="muted hover:text-white" href="/dashboard/new">
               Nova busca
             </Link>

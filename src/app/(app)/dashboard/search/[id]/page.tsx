@@ -6,6 +6,7 @@ import { formatBRL, toNumber } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { PriceChart } from "@/components/price-chart";
 import { SearchActions } from "@/components/search-actions";
+import { SearchTabs } from "@/components/search-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +78,8 @@ export default async function SearchDetailPage({ params }: Props) {
           monitoringEnabled={search.monitoringEnabled}
         />
       </div>
+
+      <SearchTabs searchId={search.id} active="resumo" />
 
       <div className="grid-stats">
         <StatCard label="Preço atual" value={formatBRL(search.currentLowestPrice)} tone="good" />

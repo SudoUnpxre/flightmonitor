@@ -8,6 +8,7 @@ import { toNumber } from "@/lib/utils";
 import { buildDedupeKey, deduplicateOffers } from "@/modules/flights/dedupe";
 import { evaluateAlerts, isInCooldown } from "@/modules/monitoring/alerts";
 import { calculateDealScore } from "@/modules/pricing/deal-score";
+import { ensureCoreProviders } from "@/modules/providers/ensure";
 import { executeProvidersInParallel } from "@/providers/_base/executor";
 import { getExecutableProviders } from "@/providers/_base/registry";
 import type { AlertRuleConfig, FlightSearchRequest } from "@/types/flights";
@@ -145,6 +146,7 @@ export async function runSearchPipeline(
   });
 
   try {
+    await ensureCoreProviders();
     const providers = getExecutableProviders();
     logger.info("providers_selected", {
       stage: "ORCHESTRATOR",
@@ -216,10 +218,13 @@ export async function runSearchPipeline(
     let bestProviderSlug: string | null = null;
 
     for (const group of groups) {
-      const offer = group.bestOffer;
-      if (offer.priceType !== "CASH" || offer.totalPrice == null) continue;
+      const cashOffers = group.offers.filter(
+        (o) => o.priceType === "CASH" && o.totalPrice != null,
+      );
+      if (cashOffers.length === 0) continue;
 
-      const dedupeKey = group.dedupeKey || buildDedupeKey(offer);
+      const anchor = group.bestOffer;
+      const dedupeKey = group.dedupeKey || buildDedupeKey(anchor);
       const flight = await prisma.flight.upsert({
         where: {
           searchId_dedupeKey: { searchId, dedupeKey },
@@ -227,95 +232,97 @@ export async function runSearchPipeline(
         create: {
           searchId,
           dedupeKey,
-          airline: offer.airline,
-          flightNumber: offer.flightNumber,
-          origin: offer.origin,
-          destination: offer.destination,
-          departureDateTime: new Date(offer.departureDateTime),
-          arrivalDateTime: offer.arrivalDateTime ? new Date(offer.arrivalDateTime) : null,
-          returnDepartureDateTime: offer.returnDepartureDateTime
-            ? new Date(offer.returnDepartureDateTime)
+          airline: anchor.airline,
+          flightNumber: anchor.flightNumber,
+          origin: anchor.origin,
+          destination: anchor.destination,
+          departureDateTime: new Date(anchor.departureDateTime),
+          arrivalDateTime: anchor.arrivalDateTime ? new Date(anchor.arrivalDateTime) : null,
+          returnDepartureDateTime: anchor.returnDepartureDateTime
+            ? new Date(anchor.returnDepartureDateTime)
             : null,
-          returnArrivalDateTime: offer.returnArrivalDateTime
-            ? new Date(offer.returnArrivalDateTime)
+          returnArrivalDateTime: anchor.returnArrivalDateTime
+            ? new Date(anchor.returnArrivalDateTime)
             : null,
-          durationMinutes: offer.durationMinutes,
-          stops: offer.stops,
-          cabinClass: mapCabin(offer.cabinClass),
+          durationMinutes: anchor.durationMinutes,
+          stops: anchor.stops,
+          cabinClass: mapCabin(anchor.cabinClass),
         },
         update: {
-          airline: offer.airline,
-          flightNumber: offer.flightNumber,
-          durationMinutes: offer.durationMinutes,
+          airline: anchor.airline,
+          flightNumber: anchor.flightNumber,
+          durationMinutes: anchor.durationMinutes,
+          stops: anchor.stops,
+        },
+      });
+
+      for (const offer of cashOffers) {
+        const deal = calculateDealScore({
+          currentPrice: offer.totalPrice!,
+          averagePrice,
+          historicalLowestPrice: historicalLowest,
+          previousPrice: previousLowest,
           stops: offer.stops,
-        },
-      });
-
-      const deal = calculateDealScore({
-        currentPrice: offer.totalPrice,
-        averagePrice,
-        historicalLowestPrice: historicalLowest,
-        previousPrice: previousLowest,
-        stops: offer.stops,
-        durationMinutes: offer.durationMinutes,
-        baggageIncluded: offer.baggageIncluded,
-        departureDate: request.departureDate,
-      });
-
-      if (lowestPrice === null || offer.totalPrice < lowestPrice) {
-        lowestPrice = offer.totalPrice;
-        bestDealScore = deal.score;
-        bestProviderSlug = offer.provider;
-      }
-
-      const dbProvider = providerBySlug.get(offer.provider);
-      if (!dbProvider) continue;
-
-      await prisma.flightOffer.create({
-        data: {
-          searchId,
-          flightId: flight.id,
-          providerId: dbProvider.id,
-          providerSlug: offer.provider,
-          priceType: "CASH",
-          basePrice: offer.price,
-          taxes: offer.taxes,
-          fees: offer.fees,
-          baggagePrice: offer.baggagePrice,
-          totalPrice: offer.totalPrice,
-          currency: offer.currency,
+          durationMinutes: offer.durationMinutes,
           baggageIncluded: offer.baggageIncluded,
-          fareClass: offer.fareClass,
-          bookingUrl: offer.bookingUrl,
-          dealScore: deal.score,
-          dealClassification: deal.classification,
-          rawResponseHash: offer.rawResponseHash,
-          providerRequestId: offer.providerRequestId,
-          providerResultId: offer.providerResultId,
-          collectedAt: new Date(offer.collectedAt),
-          expiresAt: offer.expiresAt ? new Date(offer.expiresAt) : null,
-          sourceCount: group.sourceCount,
-          isBestPrice: false,
-        },
-      });
+          departureDate: request.departureDate,
+        });
 
-      await prisma.priceHistory.create({
-        data: {
-          searchId,
-          flightId: flight.id,
-          providerId: dbProvider.id,
-          providerSlug: offer.provider,
-          price: offer.totalPrice,
-          currency: offer.currency,
-          availability: true,
-          metadata: {
+        if (lowestPrice === null || offer.totalPrice! < lowestPrice) {
+          lowestPrice = offer.totalPrice!;
+          bestDealScore = deal.score;
+          bestProviderSlug = offer.provider;
+        }
+
+        const dbProvider = providerBySlug.get(offer.provider);
+        if (!dbProvider) continue;
+
+        await prisma.flightOffer.create({
+          data: {
+            searchId,
+            flightId: flight.id,
+            providerId: dbProvider.id,
+            providerSlug: offer.provider,
+            priceType: "CASH",
             basePrice: offer.price,
             taxes: offer.taxes,
             fees: offer.fees,
             baggagePrice: offer.baggagePrice,
+            totalPrice: offer.totalPrice,
+            currency: offer.currency,
+            baggageIncluded: offer.baggageIncluded,
+            fareClass: offer.fareClass,
+            bookingUrl: offer.bookingUrl,
+            dealScore: deal.score,
+            dealClassification: deal.classification,
+            rawResponseHash: offer.rawResponseHash,
+            providerRequestId: offer.providerRequestId,
+            providerResultId: offer.providerResultId,
+            collectedAt: new Date(offer.collectedAt),
+            expiresAt: offer.expiresAt ? new Date(offer.expiresAt) : null,
+            sourceCount: group.sourceCount,
+            isBestPrice: false,
           },
-        },
-      });
+        });
+
+        await prisma.priceHistory.create({
+          data: {
+            searchId,
+            flightId: flight.id,
+            providerId: dbProvider.id,
+            providerSlug: offer.provider,
+            price: offer.totalPrice!,
+            currency: offer.currency,
+            availability: true,
+            metadata: {
+              basePrice: offer.price,
+              taxes: offer.taxes,
+              fees: offer.fees,
+              baggagePrice: offer.baggagePrice,
+            },
+          },
+        });
+      }
     }
 
     // marcar melhor oferta
