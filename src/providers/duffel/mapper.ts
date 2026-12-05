@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { buildPublicBookingUrl } from "@/lib/booking-links";
 import type { CabinClass, FlightSearchRequest, NormalizedFlightResult } from "@/types/flights";
 import { DuffelValidationError } from "@/providers/duffel/errors";
 import type {
@@ -257,7 +258,12 @@ export function mapOfferToNormalized(
     totalPrice,
     awardMiles: null,
     awardTaxes: null,
-    bookingUrl: null,
+    bookingUrl: buildPublicBookingUrl({
+      origin,
+      destination,
+      departureDate: outFirst.departing_at.slice(0, 10),
+      returnDate: inFirst?.departing_at?.slice(0, 10) ?? null,
+    }),
     collectedAt,
     expiresAt: offer.expires_at ?? null,
     fareClass,

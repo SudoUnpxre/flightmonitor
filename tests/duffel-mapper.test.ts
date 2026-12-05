@@ -98,7 +98,8 @@ describe("duffel mapper — response", () => {
     expect(mapped!.totalPrice).toBe(903.5);
     expect(mapped!.currency).toBe("BRL");
     expect(mapped!.baggageIncluded).toBe(false);
-    expect(mapped!.bookingUrl).toBeNull();
+    expect(mapped!.bookingUrl).toContain("kayak.com.br/flights/");
+    expect(mapped!.bookingUrl).toContain("GYN-GRU");
     expect(mapped!.expiresAt).toBe("2026-06-01T10:30:00.000Z");
     expect(mapped!.providerResultId).toBe("off_direct_latam");
     expect(mapped!.providerRequestId).toBe("orq_test_gyn_gru_001");

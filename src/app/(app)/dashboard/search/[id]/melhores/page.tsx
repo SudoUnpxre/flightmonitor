@@ -89,6 +89,10 @@ export default async function SearchBestPricesPage({ params }: Props) {
       <BestPricesGuideView
         guide={guide}
         referenceTimeMs={referenceTimeMs}
+        origin={search.origin}
+        destination={search.destination}
+        adults={search.adults}
+        cabinClass={search.cabinClass}
         emptyHint="Rode a busca nesta rota. Quando houver mais de um provider ativo (ex.: Mock + Duffel), a comparação entre sites aparece aqui."
       />
     </div>

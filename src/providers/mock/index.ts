@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { buildPublicBookingUrl } from "@/lib/booking-links";
 import type {
   FlightSearchProvider,
   ProviderCategorySlug,
@@ -113,7 +114,14 @@ export const mockFlightProvider: FlightSearchProvider = {
           totalPrice: total,
           awardMiles: null,
           awardTaxes: null,
-          bookingUrl: `https://example.local/book/${request.origin}-${request.destination}/${flightNumber}`,
+          bookingUrl: buildPublicBookingUrl({
+            origin: request.origin,
+            destination: request.destination,
+            departureDate: request.departureDate,
+            returnDate: request.returnDate,
+            adults: request.adults,
+            cabinClass: request.cabinClass,
+          }),
           collectedAt,
           expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
           fareClass: "Y",

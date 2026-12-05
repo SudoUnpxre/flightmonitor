@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/infrastructure/database/prisma";
 import { auth } from "@/lib/auth";
+import { resolveBookingUrl } from "@/lib/booking-links";
 import { formatBRL, toNumber } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { PriceChart } from "@/components/price-chart";
@@ -278,18 +279,22 @@ export default async function SearchDetailPage({ params }: Props) {
                     : "—"}
                 </td>
                 <td className="py-2">
-                  {offer.bookingUrl ? (
-                    <a
-                      className="text-[var(--accent-2)]"
-                      href={offer.bookingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Abrir
-                    </a>
-                  ) : (
-                    "—"
-                  )}
+                  <a
+                    className="text-[var(--accent-2)]"
+                    href={resolveBookingUrl({
+                      bookingUrl: offer.bookingUrl,
+                      origin: offer.flight.origin,
+                      destination: offer.flight.destination,
+                      departureDateTime: offer.flight.departureDateTime,
+                      returnDepartureDateTime: offer.flight.returnDepartureDateTime,
+                      adults: search.adults,
+                      cabinClass: search.cabinClass,
+                    })}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Ver no Kayak
+                  </a>
                 </td>
               </tr>
             );

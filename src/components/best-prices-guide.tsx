@@ -1,3 +1,4 @@
+import { resolveBookingUrl } from "@/lib/booking-links";
 import { formatBRL } from "@/lib/utils";
 import {
   providerDisplayName,
@@ -8,6 +9,11 @@ type Props = {
   guide: BestPricesGuide;
   referenceTimeMs: number;
   emptyHint?: string;
+  origin: string;
+  destination: string;
+  adults?: number;
+  cabinClass?: string;
+  returnDepartureFallback?: Date | null;
 };
 
 function formatDuration(minutes: number | null): string {
@@ -25,7 +31,35 @@ function formatDepart(dt: Date): string {
   });
 }
 
-export function BestPricesGuideView({ guide, referenceTimeMs, emptyHint }: Props) {
+function offerLink(
+  bookingUrl: string | null | undefined,
+  ctx: {
+    origin: string;
+    destination: string;
+    departureDateTime: Date;
+    adults?: number;
+    cabinClass?: string;
+  },
+): string {
+  return resolveBookingUrl({
+    bookingUrl,
+    origin: ctx.origin,
+    destination: ctx.destination,
+    departureDateTime: ctx.departureDateTime,
+    adults: ctx.adults,
+    cabinClass: ctx.cabinClass,
+  });
+}
+
+export function BestPricesGuideView({
+  guide,
+  referenceTimeMs,
+  emptyHint,
+  origin,
+  destination,
+  adults,
+  cabinClass,
+}: Props) {
   if (guide.offerCount === 0) {
     return (
       <section className="card">
@@ -69,16 +103,20 @@ export function BestPricesGuideView({ guide, referenceTimeMs, emptyHint }: Props
             {guide.providerCount} site(s) com resultado · {guide.offerCount} oferta(s)
             {bestExpired ? " · oferta expirada — rode de novo para confirmar" : ""}
           </p>
-          {best.bookingUrl ? (
-            <a
-              className="btn btn-primary mt-2 inline-flex"
-              href={best.bookingUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Abrir no {providerDisplayName(best.providerSlug)}
-            </a>
-          ) : null}
+          <a
+            className="btn btn-primary mt-2 inline-flex"
+            href={offerLink(best.bookingUrl, {
+              origin,
+              destination,
+              departureDateTime: best.flight.departureDateTime,
+              adults,
+              cabinClass,
+            })}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ver rota no Kayak
+          </a>
         </div>
       </section>
 
@@ -177,16 +215,20 @@ export function BestPricesGuideView({ guide, referenceTimeMs, emptyHint }: Props
                       ) : (
                         <span className="text-xs text-[var(--success)]">melhor</span>
                       )}
-                      {p.bookingUrl ? (
-                        <a
-                          className="text-[var(--accent-2)]"
-                          href={p.bookingUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Abrir
-                        </a>
-                      ) : null}
+                      <a
+                        className="text-[var(--accent-2)]"
+                        href={offerLink(p.bookingUrl, {
+                          origin,
+                          destination,
+                          departureDateTime: flight.departureDateTime,
+                          adults,
+                          cabinClass,
+                        })}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Abrir
+                      </a>
                     </span>
                   </li>
                 ))}
@@ -238,18 +280,20 @@ export function BestPricesGuideView({ guide, referenceTimeMs, emptyHint }: Props
                   </td>
                   <td className="py-2">{offer.dealScore ?? "—"}</td>
                   <td className="py-2">
-                    {offer.bookingUrl ? (
-                      <a
-                        className="text-[var(--accent-2)]"
-                        href={offer.bookingUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Abrir
-                      </a>
-                    ) : (
-                      "—"
-                    )}
+                    <a
+                      className="text-[var(--accent-2)]"
+                      href={offerLink(offer.bookingUrl, {
+                        origin,
+                        destination,
+                        departureDateTime: offer.flight.departureDateTime,
+                        adults,
+                        cabinClass,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Abrir
+                    </a>
                   </td>
                 </tr>
               );
