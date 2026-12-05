@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function SearchActions({
@@ -10,36 +9,66 @@ export function SearchActions({
   searchId: string;
   monitoringEnabled: boolean;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   async function runNow() {
     setBusy(true);
     setMessage("Pesquisando...");
-    const res = await fetch(`/api/searches/${searchId}/run`, { method: "POST" });
-    setBusy(false);
-    if (!res.ok) {
-      setMessage("Falha ao executar busca");
-      return;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 55_000);
+      const res = await fetch(`/api/searches/${searchId}/run`, {
+        method: "POST",
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setMessage(
+          typeof data.error === "string"
+            ? data.error
+            : "Falha ao executar busca",
+        );
+        return;
+      }
+
+      const data = await res.json();
+      if (data.queued) {
+        setMessage("Busca enfileirada — aguarde alguns segundos e atualize");
+        return;
+      }
+
+      setMessage("Busca concluída — atualizando...");
+      // Hard reload: router.refresh() no free tier às vezes não mostra ofertas novas
+      window.location.assign(`/dashboard/search/${searchId}?t=${Date.now()}`);
+    } catch (err) {
+      const aborted = err instanceof Error && err.name === "AbortError";
+      setMessage(
+        aborted
+          ? "A busca demorou demais. Atualize a página e tente de novo."
+          : "Erro de rede ao pesquisar",
+      );
+    } finally {
+      setBusy(false);
     }
-    const data = await res.json();
-    setMessage(
-      data.queued
-        ? "Busca enfileirada — aguarde o worker"
-        : data.inline
-          ? "Busca concluída (execução imediata)"
-          : "Busca concluída",
-    );
-    router.refresh();
   }
 
   async function toggleMonitoring() {
     setBusy(true);
-    const endpoint = monitoringEnabled ? "pause" : "resume";
-    await fetch(`/api/searches/${searchId}/${endpoint}`, { method: "POST" });
-    setBusy(false);
-    router.refresh();
+    try {
+      const endpoint = monitoringEnabled ? "pause" : "resume";
+      await fetch(`/api/searches/${searchId}/${endpoint}`, {
+        method: "POST",
+        cache: "no-store",
+      });
+      window.location.assign(`/dashboard/search/${searchId}?t=${Date.now()}`);
+    } catch {
+      setMessage("Não foi possível alterar o monitoramento");
+      setBusy(false);
+    }
   }
 
   return (

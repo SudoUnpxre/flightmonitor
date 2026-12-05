@@ -1,10 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 export default function NewSearchPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,7 +60,8 @@ export default function NewSearchPage() {
       return;
     }
     const data = await res.json();
-    router.push(`/dashboard/search/${data.search.id}`);
+    // Hard navigation: garante ver ofertas após busca inline no create
+    window.location.assign(`/dashboard/search/${data.search.id}`);
   }
 
   return (

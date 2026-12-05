@@ -17,13 +17,30 @@ export async function POST(_request: Request, { params }: Params) {
     return NextResponse.json({ error: "Busca não encontrada" }, { status: 404 });
   }
 
-  const dispatch = await dispatchSearchRun(id, "manual");
-  if (dispatch.mode === "queued") {
-    return NextResponse.json({ queued: true, inline: false });
+  try {
+    const dispatch = await dispatchSearchRun(id, "manual");
+    if (dispatch.mode === "queued") {
+      return NextResponse.json({ queued: true, inline: false });
+    }
+
+    const offersCount = await prisma.flightOffer.count({ where: { searchId: id } });
+    const latest = await prisma.search.findUnique({
+      where: { id },
+      select: { currentLowestPrice: true, lastDealScore: true },
+    });
+
+    return NextResponse.json({
+      queued: false,
+      inline: true,
+      searchRunId: dispatch.result.searchRunId,
+      status: dispatch.result.status,
+      offersCount,
+      currentLowestPrice: latest?.currentLowestPrice ?? null,
+      lastDealScore: latest?.lastDealScore ?? null,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Falha ao executar busca";
+    const status = message.includes("já em execução") ? 409 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
-  return NextResponse.json({
-    queued: false,
-    inline: true,
-    ...dispatch.result,
-  });
 }

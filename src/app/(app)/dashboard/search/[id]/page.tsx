@@ -196,6 +196,12 @@ export default async function SearchDetailPage({ params }: Props) {
 
       <section className="card space-y-3 overflow-x-auto">
         <h2 className="text-xl font-semibold">Ofertas</h2>
+        {search.offers.length === 0 ? (
+          <p className="muted text-sm">
+            Nenhuma oferta ainda. Clique em <strong>Pesquisar agora</strong> e
+            aguarde a página recarregar.
+          </p>
+        ) : null}
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="muted">
             <tr>
