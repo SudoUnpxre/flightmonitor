@@ -1,0 +1,317 @@
+{
+  "version": "1.0.0",
+  "description": "Fontes de monitoramento de passagens aéreas — configuração de providers",
+  "categories": {
+    "comparadores_populares": [
+      {
+        "slug": "google-flights",
+        "name": "Google Flights",
+        "url": "https://www.google.com/travel/flights",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "FLEXIBLE_DATES", "ROUTE_SEARCH"]
+      },
+      {
+        "slug": "skyscanner",
+        "name": "Skyscanner",
+        "url": "https://www.skyscanner.com.br",
+        "api": "partner_required",
+        "envKey": "SKYSCANNER_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "PRICE_ALERTS", "FLEXIBLE_DATES"]
+      },
+      {
+        "slug": "kayak",
+        "name": "KAYAK",
+        "url": "https://www.kayak.com.br",
+        "api": "partner_required",
+        "envKey": "KAYAK_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "PRICE_ALERTS"]
+      },
+      {
+        "slug": "momondo",
+        "name": "Momondo",
+        "url": "https://www.momondo.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "voopter",
+        "name": "Voopter",
+        "url": "https://www.voopter.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "PRICE_ALERTS"]
+      },
+      {
+        "slug": "kiwi",
+        "name": "Kiwi.com",
+        "url": "https://www.kiwi.com",
+        "api": "tequila",
+        "envKey": "KIWI_TEQUILA_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "FLEXIBLE_DATES"]
+      },
+      {
+        "slug": "trabber",
+        "name": "Trabber",
+        "url": "https://www.trabber.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "radartrip",
+        "name": "RadarTrip",
+        "url": "https://radartrip.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "PRICE_ALERTS"]
+      }
+    ],
+    "sites_menos_conhecidos": [
+      {
+        "slug": "flytome",
+        "name": "Fly to Me",
+        "url": "https://flytome.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "cheaptrips",
+        "name": "Cheap Trips",
+        "url": "https://cheaptrips.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS", "PRICE_ALERTS"]
+      },
+      {
+        "slug": "flightconnections",
+        "name": "FlightConnections",
+        "url": "https://www.flightconnections.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["ROUTE_SEARCH"]
+      },
+      {
+        "slug": "seats-aero",
+        "name": "Seats.aero",
+        "url": "https://seats.aero",
+        "api": "partner_required",
+        "envKey": "SEATS_AERO_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      },
+      {
+        "slug": "awardtool",
+        "name": "AwardTool",
+        "url": "https://awardtool.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      },
+      {
+        "slug": "seatspy",
+        "name": "SeatSpy",
+        "url": "https://seatspy.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      }
+    ],
+    "alertas_e_promocoes": [
+      {
+        "slug": "melhores-destinos",
+        "name": "Melhores Destinos",
+        "url": "https://www.melhoresdestinos.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["PRICE_ALERTS"]
+      },
+      {
+        "slug": "passagens-imperdiveis",
+        "name": "Passagens Imperdíveis",
+        "url": "https://passagensimperdiveis.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["PRICE_ALERTS"]
+      },
+      {
+        "slug": "vai-de-promo",
+        "name": "Vai de Promo",
+        "url": "https://vaidepromo.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["PRICE_ALERTS"]
+      }
+    ],
+    "agencias_e_otas": [
+      {
+        "slug": "duffel",
+        "name": "Duffel Flights API",
+        "url": "https://duffel.com",
+        "api": "https://api.duffel.com",
+        "envKey": "DUFFEL_API_TOKEN",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "decolar",
+        "name": "Decolar",
+        "url": "https://www.decolar.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "expedia",
+        "name": "Expedia",
+        "url": "https://www.expedia.com.br",
+        "api": "partner_required",
+        "envKey": "EXPEDIA_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "trip-com",
+        "name": "Trip.com",
+        "url": "https://www.trip.com",
+        "api": "partner_required",
+        "envKey": "TRIP_COM_API_KEY",
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "booking",
+        "name": "Booking.com",
+        "url": "https://www.booking.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "viajanet",
+        "name": "ViajaNet",
+        "url": "https://www.viajanet.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "cvc",
+        "name": "CVC",
+        "url": "https://www.cvc.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "zupper",
+        "name": "Zupper",
+        "url": "https://www.zupper.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "mytrip",
+        "name": "Mytrip",
+        "url": "https://www.mytrip.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "gotogate",
+        "name": "Gotogate",
+        "url": "https://www.gotogate.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      }
+    ],
+    "companhias_aereas": [
+      {
+        "slug": "latam",
+        "name": "LATAM",
+        "url": "https://www.latamairlines.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "gol",
+        "name": "GOL",
+        "url": "https://www.voegol.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      },
+      {
+        "slug": "azul",
+        "name": "Azul",
+        "url": "https://www.voeazul.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["SEARCH_FLIGHTS"]
+      }
+    ],
+    "programas_de_milhas": [
+      {
+        "slug": "latam-pass",
+        "name": "LATAM Pass",
+        "url": "https://www.latamairlines.com/br/pt/latam-pass",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      },
+      {
+        "slug": "smiles",
+        "name": "Smiles",
+        "url": "https://www.smiles.com.br",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      },
+      {
+        "slug": "azul-fidelidade",
+        "name": "Azul Fidelidade",
+        "url": "https://www.voeazul.com.br/fidelidade",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["AWARD_FLIGHTS"]
+      }
+    ],
+    "ferramentas_de_rotas": [
+      {
+        "slug": "flightconnections-routes",
+        "name": "FlightConnections",
+        "url": "https://www.flightconnections.com",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["ROUTE_SEARCH"]
+      },
+      {
+        "slug": "google-flights-explore",
+        "name": "Google Flights Explore",
+        "url": "https://www.google.com/travel/explore",
+        "api": null,
+        "status": "not_configured",
+        "capabilities": ["ROUTE_SEARCH", "FLEXIBLE_DATES"]
+      }
+    ]
+  },
+  "internal": [
+    {
+      "slug": "mock",
+      "name": "Mock Flight Provider",
+      "url": null,
+      "api": "internal",
+      "status": "available",
+      "capabilities": ["SEARCH_FLIGHTS", "FLEXIBLE_DATES", "PRICE_ALERTS"]
+    }
+  ]
+}

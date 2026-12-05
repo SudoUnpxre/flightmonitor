@@ -1,0 +1,171 @@
+{
+  "data": {
+    "id": "orq_test_gyn_gru_001",
+    "live_mode": false,
+    "cabin_class": "economy",
+    "created_at": "2026-06-01T10:00:00.000Z",
+    "offers": [
+      {
+        "id": "off_direct_latam",
+        "total_amount": "903.50",
+        "total_currency": "BRL",
+        "base_amount": "780.00",
+        "base_currency": "BRL",
+        "tax_amount": "123.50",
+        "tax_currency": "BRL",
+        "expires_at": "2026-06-01T10:30:00.000Z",
+        "created_at": "2026-06-01T10:00:00.000Z",
+        "live_mode": false,
+        "owner": {
+          "iata_code": "LA",
+          "name": "LATAM Airlines"
+        },
+        "slices": [
+          {
+            "id": "sli_out_direct",
+            "duration": "PT1H55M",
+            "origin": { "iata_code": "GYN", "name": "Santa Genoveva" },
+            "destination": { "iata_code": "GRU", "name": "Guarulhos" },
+            "segments": [
+              {
+                "id": "seg_gyn_gru",
+                "departing_at": "2027-02-10T10:00:00",
+                "arriving_at": "2027-02-10T11:55:00",
+                "duration": "PT1H55M",
+                "origin": { "iata_code": "GYN" },
+                "destination": { "iata_code": "GRU" },
+                "marketing_carrier": { "iata_code": "LA", "name": "LATAM Airlines" },
+                "operating_carrier": { "iata_code": "LA", "name": "LATAM Airlines" },
+                "marketing_carrier_flight_number": "3142",
+                "operating_carrier_flight_number": "3142",
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Light",
+                    "fare_basis_code": "YLECO",
+                    "baggages": [
+                      { "type": "carry_on", "quantity": 1 },
+                      { "type": "checked", "quantity": 0 }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_roundtrip_connection",
+        "total_amount": "1450.00",
+        "total_currency": "BRL",
+        "base_amount": "1200.00",
+        "base_currency": "BRL",
+        "tax_amount": "250.00",
+        "tax_currency": "BRL",
+        "expires_at": "2026-06-01T10:25:00.000Z",
+        "owner": { "iata_code": "G3", "name": "GOL" },
+        "slices": [
+          {
+            "id": "sli_out_conn",
+            "duration": "PT5H10M",
+            "origin": { "iata_code": "GYN" },
+            "destination": { "iata_code": "GRU" },
+            "segments": [
+              {
+                "id": "seg_gyn_bsb",
+                "departing_at": "2027-02-10T08:00:00",
+                "arriving_at": "2027-02-10T09:20:00",
+                "origin": { "iata_code": "GYN" },
+                "destination": { "iata_code": "BSB" },
+                "marketing_carrier": { "iata_code": "G3", "name": "GOL" },
+                "operating_carrier": { "iata_code": "G3", "name": "GOL" },
+                "marketing_carrier_flight_number": "1001",
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [{ "type": "checked", "quantity": 1 }]
+                  }
+                ]
+              },
+              {
+                "id": "seg_bsb_gru",
+                "departing_at": "2027-02-10T11:00:00",
+                "arriving_at": "2027-02-10T13:10:00",
+                "origin": { "iata_code": "BSB" },
+                "destination": { "iata_code": "GRU" },
+                "marketing_carrier": { "iata_code": "G3", "name": "GOL" },
+                "operating_carrier": { "iata_code": "AD", "name": "Azul" },
+                "marketing_carrier_flight_number": "1002",
+                "operating_carrier_flight_number": "4400",
+                "passengers": [
+                  {
+                    "cabin_class": "economy",
+                    "baggages": [{ "type": "checked", "quantity": 1 }]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_ret",
+            "duration": "PT2H00M",
+            "origin": { "iata_code": "GRU" },
+            "destination": { "iata_code": "GYN" },
+            "segments": [
+              {
+                "id": "seg_gru_gyn",
+                "departing_at": "2027-02-20T18:00:00",
+                "arriving_at": "2027-02-20T20:00:00",
+                "origin": { "iata_code": "GRU" },
+                "destination": { "iata_code": "GYN" },
+                "marketing_carrier": { "iata_code": "G3", "name": "GOL" },
+                "operating_carrier": { "iata_code": "G3", "name": "GOL" },
+                "marketing_carrier_flight_number": "2001",
+                "passengers": [{ "cabin_class": "economy", "baggages": [] }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_expired_no_baggage_info",
+        "total_amount": "1100.00",
+        "total_currency": "BRL",
+        "base_amount": "950.00",
+        "base_currency": "BRL",
+        "tax_amount": "150.00",
+        "tax_currency": "BRL",
+        "expires_at": "2020-01-01T00:00:00.000Z",
+        "owner": { "iata_code": "AD", "name": "Azul" },
+        "slices": [
+          {
+            "id": "sli_old",
+            "duration": "PT2H05M",
+            "origin": { "iata_code": "GYN" },
+            "destination": { "iata_code": "GRU" },
+            "segments": [
+              {
+                "id": "seg_old",
+                "departing_at": "2027-03-01T14:00:00",
+                "arriving_at": "2027-03-01T16:05:00",
+                "origin": { "iata_code": "GYN" },
+                "destination": { "iata_code": "GRU" },
+                "marketing_carrier": { "iata_code": "AD", "name": "Azul" },
+                "operating_carrier": { "iata_code": "AD", "name": "Azul" },
+                "marketing_carrier_flight_number": "4100",
+                "passengers": [{ "cabin_class": "economy" }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "off_invalid_no_slices",
+        "total_amount": "50.00",
+        "total_currency": "BRL",
+        "slices": []
+      }
+    ]
+  }
+}
