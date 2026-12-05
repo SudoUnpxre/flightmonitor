@@ -13,15 +13,11 @@ const CATEGORY_LABEL: Record<SiteSearchLink["category"], string> = {
 
 type Props = {
   input: BookingLinkInput;
-  monitoredPrice?: string | null;
-  monitoredProvider?: string | null;
+  /** true quando o preço do app veio do Mock (não bate com sites reais) */
+  simulatedMonitoring?: boolean;
 };
 
-export function CompareSitesPanel({
-  input,
-  monitoredPrice,
-  monitoredProvider,
-}: Props) {
+export function CompareSitesPanel({ input, simulatedMonitoring = false }: Props) {
   const links = buildAllSiteSearchLinks(input);
   const groups = (["comparadores", "otas", "companhias", "outros"] as const).map(
     (category) => ({
@@ -34,15 +30,27 @@ export function CompareSitesPanel({
   return (
     <section className="card space-y-4">
       <div>
-        <h2 className="text-xl font-semibold">Comparar em todos os sites</h2>
+        <h2 className="text-xl font-semibold">Conferir preço real nos sites</h2>
         <p className="muted mt-1 text-sm">
-          Abra a mesma rota ({input.origin.toUpperCase()} →{" "}
-          {input.destination.toUpperCase()}) em cada site para ver o preço real
-          lá. O app só captura preço automático dos providers conectados
-          {monitoredProvider ? ` (agora: ${monitoredProvider}` : ""}
-          {monitoredPrice ? ` · ${monitoredPrice}` : ""}
-          {monitoredProvider ? ")" : ""}.
+          Cada botão abre a busca de{" "}
+          <strong>
+            {input.origin.toUpperCase()} → {input.destination.toUpperCase()}
+          </strong>{" "}
+          com as mesmas datas. O preço que você vê <em>dentro do site</em> é o
+          preço real daquele site.
         </p>
+        {simulatedMonitoring ? (
+          <p className="mt-2 rounded-lg border border-[rgba(227,179,65,0.35)] bg-[rgba(227,179,65,0.1)] px-3 py-2 text-sm text-[var(--warning)]">
+            O valor mostrado no app agora é <strong>Mock (simulado)</strong> —
+            ele <strong>não</strong> vem do Kayak, Decolar, Google Flights etc.
+            Use os botões abaixo para ver o preço de verdade em cada site.
+          </p>
+        ) : (
+          <p className="muted mt-2 text-sm">
+            O preço monitorado no app vem só dos providers conectados (ex.:
+            Duffel). Estes links são para cruzar com outros sites.
+          </p>
+        )}
       </div>
 
       {groups.map((group) => (
@@ -61,7 +69,7 @@ export function CompareSitesPanel({
               >
                 <span className="font-medium">{site.name}</span>
                 <span className="muted text-xs">
-                  {site.kind === "search" ? "Buscar →" : "Abrir site →"}
+                  {site.kind === "search" ? "Ver preço →" : "Abrir site →"}
                 </span>
               </a>
             ))}

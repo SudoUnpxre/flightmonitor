@@ -4,7 +4,6 @@ import { CompareSitesPanel } from "@/components/compare-sites-panel";
 import { SearchTabs } from "@/components/search-tabs";
 import { prisma } from "@/infrastructure/database/prisma";
 import { auth } from "@/lib/auth";
-import { formatBRL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -63,8 +62,10 @@ export default async function SearchSitesPage({ params }: Props) {
           infants: search.infants,
           cabinClass: search.cabinClass,
         }}
-        monitoredPrice={best ? formatBRL(best.totalPrice) : formatBRL(search.currentLowestPrice)}
-        monitoredProvider={best?.providerSlug ?? null}
+        simulatedMonitoring={
+          best?.providerSlug === "mock" ||
+          (!best && (process.env.PROVIDER_MODE ?? "mock") === "mock")
+        }
       />
     </div>
   );

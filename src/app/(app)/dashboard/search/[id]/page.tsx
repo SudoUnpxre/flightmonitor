@@ -2,10 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/infrastructure/database/prisma";
 import { auth } from "@/lib/auth";
-import { resolveBookingUrl } from "@/lib/booking-links";
 import { formatBRL, toNumber } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { PriceChart } from "@/components/price-chart";
+import { ProviderSourceBadge } from "@/components/provider-source-badge";
 import { SearchActions } from "@/components/search-actions";
 import { SearchTabs } from "@/components/search-tabs";
 
@@ -82,21 +82,40 @@ export default async function SearchDetailPage({ params }: Props) {
 
       <SearchTabs searchId={search.id} active="resumo" />
 
+      {search.offers[0]?.providerSlug === "mock" ||
+      (!search.offers[0] && (process.env.PROVIDER_MODE ?? "mock") === "mock") ? (
+        <section className="rounded-xl border border-[rgba(227,179,65,0.35)] bg-[rgba(227,179,65,0.1)] px-4 py-3 text-sm">
+          <p className="font-semibold text-[var(--warning)]">Preços do app estão simulados (Mock)</p>
+          <p className="muted mt-1">
+            Eles <strong>não</strong> são os preços do Kayak, Decolar ou Google Flights.
+            Para ver o valor real em cada site, use a aba <strong>Todos os sites</strong>.
+          </p>
+        </section>
+      ) : null}
+
       <section className="card flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-semibold">Ver preços em todos os sites</p>
+          <p className="font-semibold">Conferir preço real nos sites</p>
           <p className="muted text-sm">
             Google Flights, Skyscanner, Kayak, Decolar, LATAM, GOL, Azul e mais —
-            mesma rota e datas.
+            mesma rota e datas (preço ao vivo no site).
           </p>
         </div>
         <Link href={`/dashboard/search/${search.id}/sites`} className="btn btn-primary">
-          Abrir comparação
+          Abrir sites
         </Link>
       </section>
 
       <div className="grid-stats">
-        <StatCard label="Preço atual" value={formatBRL(search.currentLowestPrice)} tone="good" />
+        <StatCard
+          label={
+            search.offers[0]?.providerSlug === "mock"
+              ? "Preço atual (simulado)"
+              : "Preço atual"
+          }
+          value={formatBRL(search.currentLowestPrice)}
+          tone="good"
+        />
         <StatCard label="Menor histórico" value={formatBRL(search.historicalLowestPrice)} />
         <StatCard label="Média" value={formatBRL(search.averagePrice)} />
         <StatCard
@@ -124,12 +143,17 @@ export default async function SearchDetailPage({ params }: Props) {
         });
         return (
           <section className="card grid gap-2 text-sm sm:grid-cols-2 md:grid-cols-4">
-            <p>
-              <span className="muted">Provider:</span> {best.providerSlug}
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="muted">Fonte:</span>
+              <ProviderSourceBadge providerSlug={best.providerSlug} />
             </p>
             <p>
               <span className="muted">Status:</span>{" "}
-              {best.providerSlug === "duffel" ? "LIVE" : best.providerSlug === "mock" ? "MOCK" : "—"}
+              {best.providerSlug === "duffel"
+                ? "Ao vivo"
+                : best.providerSlug === "mock"
+                  ? "Simulado (não é preço de site)"
+                  : "—"}
             </p>
             <p>
               <span className="muted">Última atualização:</span> {updatedLabel}
@@ -238,8 +262,10 @@ export default async function SearchDetailPage({ params }: Props) {
               return (
               <tr key={offer.id} className="border-t border-[var(--border)]">
                 <td className="py-2">
-                  {offer.providerSlug}
-                  {offer.sourceCount > 1 ? (
+                  <ProviderSourceBadge providerSlug={offer.providerSlug} />
+                  {offer.providerSlug === "mock" ? (
+                    <span className="muted block text-xs">não vem de site real</span>
+                  ) : offer.sourceCount > 1 ? (
                     <span className="muted block text-xs">
                       Encontrado em {offer.sourceCount} fontes
                     </span>
@@ -292,30 +318,12 @@ export default async function SearchDetailPage({ params }: Props) {
                     : "—"}
                 </td>
                 <td className="py-2">
-                  <div className="flex flex-col gap-1">
-                    <Link
-                      className="text-[var(--accent-2)]"
-                      href={`/dashboard/search/${search.id}/sites`}
-                    >
-                      Todos os sites
-                    </Link>
-                    <a
-                      className="muted text-xs hover:text-[var(--accent-2)]"
-                      href={resolveBookingUrl({
-                        bookingUrl: offer.bookingUrl,
-                        origin: offer.flight.origin,
-                        destination: offer.flight.destination,
-                        departureDateTime: offer.flight.departureDateTime,
-                        returnDepartureDateTime: offer.flight.returnDepartureDateTime,
-                        adults: search.adults,
-                        cabinClass: search.cabinClass,
-                      })}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Kayak rápido
-                    </a>
-                  </div>
+                  <Link
+                    className="text-[var(--accent-2)]"
+                    href={`/dashboard/search/${search.id}/sites`}
+                  >
+                    Ver nos sites
+                  </Link>
                 </td>
               </tr>
             );

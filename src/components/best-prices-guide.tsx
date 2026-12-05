@@ -1,3 +1,4 @@
+import { ProviderSourceBadge } from "@/components/provider-source-badge";
 import { resolveBookingUrl } from "@/lib/booking-links";
 import { formatBRL } from "@/lib/utils";
 import {
@@ -89,8 +90,11 @@ export function BestPricesGuideView({
         />
         <div className="relative space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-            Melhor preço agora
+            Melhor preço monitorado
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <ProviderSourceBadge providerSlug={best.providerSlug} />
+          </div>
           <p className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {formatBRL(best.totalPrice)}
           </p>
@@ -100,30 +104,35 @@ export function BestPricesGuideView({
             {formatDepart(best.flight.departureDateTime)} UTC
           </p>
           <p className="muted text-sm">
-            {guide.providerCount} site(s) com resultado · {guide.offerCount} oferta(s)
+            {best.providerSlug === "mock"
+              ? "Valor simulado — não representa preço de Kayak/Decolar/Google. Use “Todos os sites” para conferir o real."
+              : `${guide.providerCount} provider(s) · ${guide.offerCount} oferta(s)`}
             {bestExpired ? " · oferta expirada — rode de novo para confirmar" : ""}
           </p>
-          <a
-            className="btn btn-primary mt-2 inline-flex"
-            href={offerLink(best.bookingUrl, {
-              origin,
-              destination,
-              departureDateTime: best.flight.departureDateTime,
-              adults,
-              cabinClass,
-            })}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ver rota no Kayak
-          </a>
+          {best.providerSlug !== "mock" ? (
+            <a
+              className="btn btn-primary mt-2 inline-flex"
+              href={offerLink(best.bookingUrl, {
+                origin,
+                destination,
+                departureDateTime: best.flight.departureDateTime,
+                adults,
+                cabinClass,
+              })}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Abrir busca da rota
+            </a>
+          ) : null}
         </div>
       </section>
 
       <section className="card space-y-3">
-        <h2 className="text-xl font-semibold">Ranking por site</h2>
+        <h2 className="text-xl font-semibold">Ranking por provider conectado</h2>
         <p className="muted text-sm">
-          Menor preço encontrado em cada fonte nesta execução.
+          Só entram providers com API ativa (ex.: Mock, Duffel). Não inventamos
+          preço de Kayak/Decolar aqui — use a aba Todos os sites para isso.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">

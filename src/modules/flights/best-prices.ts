@@ -158,8 +158,8 @@ export function buildBestPricesGuide(offers: OfferForBestPrices[]): BestPricesGu
 
 export function providerDisplayName(slug: string): string {
   const labels: Record<string, string> = {
-    mock: "Mock",
-    duffel: "Duffel",
+    mock: "Mock (simulado)",
+    duffel: "Duffel (ao vivo)",
     "google-flights": "Google Flights",
     skyscanner: "Skyscanner",
     kayak: "Kayak",
