@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22 <25"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev --turbopack",
@@ -17,7 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate",
+    "postinstall": "npx prisma generate",
     "debug:suite": "tsx scripts/debug/run-suite.ts",
     "debug:redis": "tsx scripts/debug/redis.ts",
     "debug:queue": "tsx scripts/debug/queue.ts",
@@ -50,6 +50,7 @@
     "nodemailer": "^8.0.11",
     "p-limit": "^7.3.3",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3",
@@ -68,7 +69,6 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

@@ -7,8 +7,8 @@ services:
     name: flightmonitor-web
     runtime: node
     plan: free
-    buildCommand: npm ci --legacy-peer-deps && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm run start
+    buildCommand: npm ci --legacy-peer-deps --include=dev && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && next start --hostname 0.0.0.0
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
