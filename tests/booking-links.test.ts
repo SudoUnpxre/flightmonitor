@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildAllSiteSearchLinks,
   buildKayakSearchUrl,
   isBrokenBookingUrl,
   resolveBookingUrl,
@@ -31,5 +32,21 @@ describe("booking-links", () => {
     expect(isBrokenBookingUrl(url)).toBe(false);
     expect(url).toContain("kayak.com.br");
     expect(url).toContain("GYN-GRU/2027-02-10/2027-02-20");
+  });
+
+  it("builds deep links for major sites", () => {
+    const links = buildAllSiteSearchLinks({
+      origin: "GYN",
+      destination: "GRU",
+      departureDate: "2027-02-10",
+      returnDate: "2027-02-20",
+      adults: 1,
+    });
+    const bySlug = Object.fromEntries(links.map((l) => [l.slug, l]));
+    expect(bySlug["google-flights"]?.kind).toBe("search");
+    expect(bySlug.skyscanner?.url).toContain("skyscanner.com.br");
+    expect(bySlug.decolar?.url).toContain("decolar.com");
+    expect(bySlug.latam?.url).toContain("latamairlines.com");
+    expect(links.filter((l) => l.kind === "search").length).toBeGreaterThanOrEqual(8);
   });
 });

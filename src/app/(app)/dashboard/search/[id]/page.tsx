@@ -82,6 +82,19 @@ export default async function SearchDetailPage({ params }: Props) {
 
       <SearchTabs searchId={search.id} active="resumo" />
 
+      <section className="card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold">Ver preços em todos os sites</p>
+          <p className="muted text-sm">
+            Google Flights, Skyscanner, Kayak, Decolar, LATAM, GOL, Azul e mais —
+            mesma rota e datas.
+          </p>
+        </div>
+        <Link href={`/dashboard/search/${search.id}/sites`} className="btn btn-primary">
+          Abrir comparação
+        </Link>
+      </section>
+
       <div className="grid-stats">
         <StatCard label="Preço atual" value={formatBRL(search.currentLowestPrice)} tone="good" />
         <StatCard label="Menor histórico" value={formatBRL(search.historicalLowestPrice)} />
@@ -279,22 +292,30 @@ export default async function SearchDetailPage({ params }: Props) {
                     : "—"}
                 </td>
                 <td className="py-2">
-                  <a
-                    className="text-[var(--accent-2)]"
-                    href={resolveBookingUrl({
-                      bookingUrl: offer.bookingUrl,
-                      origin: offer.flight.origin,
-                      destination: offer.flight.destination,
-                      departureDateTime: offer.flight.departureDateTime,
-                      returnDepartureDateTime: offer.flight.returnDepartureDateTime,
-                      adults: search.adults,
-                      cabinClass: search.cabinClass,
-                    })}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Ver no Kayak
-                  </a>
+                  <div className="flex flex-col gap-1">
+                    <Link
+                      className="text-[var(--accent-2)]"
+                      href={`/dashboard/search/${search.id}/sites`}
+                    >
+                      Todos os sites
+                    </Link>
+                    <a
+                      className="muted text-xs hover:text-[var(--accent-2)]"
+                      href={resolveBookingUrl({
+                        bookingUrl: offer.bookingUrl,
+                        origin: offer.flight.origin,
+                        destination: offer.flight.destination,
+                        departureDateTime: offer.flight.departureDateTime,
+                        returnDepartureDateTime: offer.flight.returnDepartureDateTime,
+                        adults: search.adults,
+                        cabinClass: search.cabinClass,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Kayak rápido
+                    </a>
+                  </div>
                 </td>
               </tr>
             );

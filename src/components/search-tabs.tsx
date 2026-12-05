@@ -2,7 +2,7 @@ import Link from "next/link";
 
 type Props = {
   searchId: string;
-  active: "resumo" | "melhores";
+  active: "resumo" | "melhores" | "sites";
 };
 
 export function SearchTabs({ searchId, active }: Props) {
@@ -10,6 +10,7 @@ export function SearchTabs({ searchId, active }: Props) {
   const tabs = [
     { id: "resumo" as const, href: base, label: "Resumo" },
     { id: "melhores" as const, href: `${base}/melhores`, label: "Melhores preços" },
+    { id: "sites" as const, href: `${base}/sites`, label: "Todos os sites" },
   ];
 
   return (
